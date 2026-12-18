@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import {
   Instrument_Serif,
   DM_Sans,
-  Noto_Sans_Devanagari,
-  Noto_Sans_Bengali,
 } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
@@ -36,20 +34,6 @@ const dmSans = DM_Sans({
   display: 'swap',
 });
 
-const notoDevanagari = Noto_Sans_Devanagari({
-  variable: '--font-devanagari',
-  subsets: ['devanagari'],
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-});
-
-const notoBengali = Noto_Sans_Bengali({
-  variable: '--font-bengali',
-  subsets: ['bengali'],
-  weight: ['400', '500', '600', '700'],
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   title: 'MediSync CareLink | Technology That Cares. Healthcare That Reaches Everyone.',
   description:
@@ -67,8 +51,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${dmSans.variable} ${notoDevanagari.variable} ${notoBengali.variable} h-full antialiased overflow-x-clip`}
+      className={`${instrumentSerif.variable} ${dmSans.variable} h-full antialiased overflow-x-clip`}
     >
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+        />
+      </head>
       <body className="min-h-full flex flex-col overflow-x-clip w-full max-w-full bg-[var(--paper)] text-[var(--ink)] font-body selection:bg-[#c7dfd5] selection:text-[#102e31]">
         <AuthProvider>
           <AssistiveProvider>
