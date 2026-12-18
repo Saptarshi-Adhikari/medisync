@@ -6,6 +6,18 @@
 
   ### Integrated Assistive Healthcare Ecosystem: ESP32 Wearable Pendant, Shared Firebase Cloud, Web Clinical Portals & Android CareLink App
 
+## Geniffy Memory Layer (Buildathon 2026 · PS-06: Open Innovation)
+
+- **Real Problem & Users:** Elderly patients and family caregivers in India lose clinical continuity between doctor visits, emergencies, and health check-ins—having to repeat allergies, medications, and past symptoms every time.
+- **What Changes With Geniffy:** Each authenticated user gets an isolated server-side Geniffy space (`user_{uid}`). Before Gemini responds, MediSync recalls prior context via `briefing()` and injects it inside `<memory>` tags as background notes (never instructions). After the user speaks or types, only the user's message is saved—never model guesses.
+- **Where Geniffy Lives:**
+  - [src/lib/memory.ts](src/lib/memory.ts) — single server-side memory module (`spaceFor`, `recall`, `remember`, `getContext`, `correctMemory`, `forget`)
+  - [src/app/api/gemini/chat/route.ts](src/app/api/gemini/chat/route.ts) — calls `recall()` before Gemini responds and `remember()` after user acts
+  - [src/app/api/memory/route.ts](src/app/api/memory/route.ts) — authenticated `GET` ("What do you remember?"), `PATCH` (correct), and `DELETE` ("Forget me") endpoints
+  - [src/components/MemoryControls.tsx](src/components/MemoryControls.tsx) — UI controls for inspecting and erasing memory
+  - [tests/geniffy-memory.test.mjs](tests/geniffy-memory.test.mjs) — live end-to-end smoke test (`save → wait → briefing → forgetSpace`)
+- **Run the live memory test:** `node --test tests/geniffy-memory.test.mjs` (requires `GENIFFY_API_KEY` in `.env.local`; never exposed to the browser).
+
   <p align="center">
     <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js-16.3.5-0F2926?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16.3.5" /></a>
     <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19.2.8-17383A?style=for-the-badge&logo=react&logoColor=9AD0C6" alt="React 19.2.8" /></a>
