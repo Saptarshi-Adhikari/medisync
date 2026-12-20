@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import { buildDashboardAuthHeaders } from '@/lib/authHeaders';
+import { useAuth } from '@/context/AuthContext';
 
 /**
  * Interactive 4-step Geniffy demo controls (Save → Return → Retrieve → Continue)
  * plus "Forget me", mounted on /vault.
  */
 export function MemoryControls() {
+  const { user } = useAuth();
   const [note, setNote] = useState('I am allergic to penicillin and take Metformin 500mg daily.');
   const [followUp, setFollowUp] = useState('Which antibiotics should I avoid?');
   const [contextData, setContextData] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export function MemoryControls() {
     setLoading(true);
     setStatus(null);
     try {
-      const headers = await buildDashboardAuthHeaders();
+      const headers = await buildDashboardAuthHeaders(user);
       const res = await fetch('/api/memory', {
         method: 'POST',
         headers,
@@ -46,7 +48,7 @@ export function MemoryControls() {
     setLoading(true);
     setStatus(null);
     try {
-      const headers = await buildDashboardAuthHeaders();
+      const headers = await buildDashboardAuthHeaders(user);
       const res = await fetch('/api/memory', { headers });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -68,7 +70,7 @@ export function MemoryControls() {
     setLoading(true);
     setStatus(null);
     try {
-      const headers = await buildDashboardAuthHeaders();
+      const headers = await buildDashboardAuthHeaders(user);
       const res = await fetch('/api/gemini/chat', {
         method: 'POST',
         headers,
@@ -96,7 +98,7 @@ export function MemoryControls() {
     setLoading(true);
     setStatus(null);
     try {
-      const headers = await buildDashboardAuthHeaders();
+      const headers = await buildDashboardAuthHeaders(user);
       const res = await fetch('/api/memory', { method: 'DELETE', headers });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
