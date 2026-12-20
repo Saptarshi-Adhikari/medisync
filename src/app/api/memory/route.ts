@@ -1,8 +1,33 @@
 import { NextResponse } from 'next/server';
 import { authenticateDashboardUser } from '@/lib/deviceAuth';
-import { correctMemory, forget, getContext } from '@/lib/memory';
+import { correctMemory, forget, getContext, remember } from '@/lib/memory';
 
 export const runtime = 'nodejs';
+
+/**
+ * POST /api/memory — Save a user note into the authenticated user's Geniffy space.
+ */
+export async function POST(req: Request) {
+  const actor = await authenticateDashboardUser(req);
+  if (!actor) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  try {
+    const body = (await req.json()) as { text?: string };
+    const text = (body.text || '').trim();
+    if (!text) {
+      return NextResponse.json({ error: 'text is required.' }, { status: 400 });
+    }
+    const sourceId = await remember(actor.uid, text);
+    return NextResponse.json({ success: Boolean(sourceId), sourceId, space: `user_${actor.uid}` });
+  } catch (error: unknown) {
+    const err = error as { message?: string };
+    return NextResponse.json(
+      { error: err.message || 'Failed to save memory.' },
+      { status: 500 }
+    );
+  }
+}
 
 /**
  * GET /api/memory — "What do you remember?" view for the authenticated user.
