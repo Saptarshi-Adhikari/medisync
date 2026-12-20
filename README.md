@@ -26,7 +26,7 @@
 
 | | |
 | --- | --- |
-| Video (3 minutes) | `[ADD VIDEO LINK]` |
+| Video (3 minutes) | [Watch demo video (Google Drive)](https://drive.google.com/drive/folders/1hQ_b5l1y-x6zu2GmqjwbXGLFOrXYLetR) |
 | Live app | https://medisync-signal4.vercel.app |
 | 3D hardware showcase | https://carelink-azure.vercel.app |
 | GitHub repository | https://github.com/Saptarshi-Adhikari/medisync |
@@ -64,6 +64,8 @@ Older adults and patients managing ongoing conditions in India rely on paper pre
 - *Field metrics (beta users, alert latency, clinical outcomes):* `[DATA REQUIRED]` — live prototype uses synthetic/demo data where hardware or backend keys are not configured.
 
 ## How it works
+
+![MediSync CareLink Architecture](docs/architecture.png)
 
 ```
 User (Web / Care Portal)
@@ -143,7 +145,7 @@ Never commit `.env`, `.env.local`, or service-account JSON files. Keep `GENIFFY_
 | Name | Role | GitHub |
 | --- | --- | --- |
 | Saptarshi Adhikari (AIDS, MSIT) | Wearable/CAD concept, 3D hardware visualization, device UX | [@Saptarshi-Adhikari](https://github.com/Saptarshi-Adhikari) |
-| Anish Adak (ECS, MSIT) | Platform, backend & integration | `[ADD @HANDLE]` |
+| Anish Adak (ECS, MSIT) | Platform, backend & integration | [@anishadak28](https://github.com/anishadak28) |
 
 ## Submission checklist
 
