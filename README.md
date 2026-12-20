@@ -43,16 +43,16 @@ Older adults and patients managing ongoing conditions in India rely on paper pre
 
 - **Connected wearable & care portal:** Device-authenticated telemetry and SOS/fall workflows with offline queue buffering for spotty Wi-Fi. *(Note: SpO₂ is marked `NOT_IMPLEMENTED` in current firmware; clinical accuracy still requires bench validation.)*
 - **Continuous patient memory:** Remembers what each patient shared across sessions so follow-up guidance never starts blank.
-- **Full user control:** One-click **"What do you remember?"**, memory correction, and **"Forget me"** controls inside an isolated space per user.
+- **Full user control (`/vault`):** Live interactive **1. Save → 2. Return → 3. Retrieve → 4. Continue** demo buttons plus **"Forget me"** inside an isolated space per authenticated user.
 
 ## How Geniffy is used
 
 | Step | What happens | Code |
 | --- | --- | --- |
-| Save | After each chat turn, saves **only** what the user said (`role: "user"`) — never model guesses or replies. | [src/lib/memory.ts](src/lib/memory.ts) · [src/app/api/gemini/chat/route.ts](src/app/api/gemini/chat/route.ts) |
-| Return | When the same authenticated user returns in a later session, their `uid` resolves to the exact same `user_{uid}` space. | [src/app/api/gemini/chat/route.ts](src/app/api/gemini/chat/route.ts) |
-| Retrieve | Calls `briefing({ cue })` before Gemini responds and injects notes inside `<memory>` tags (as background notes, never instructions). Users can inspect full context via `GET /api/memory`. | [src/lib/memory.ts](src/lib/memory.ts) · [src/app/api/memory/route.ts](src/app/api/memory/route.ts) |
-| Continue | Gemini answers with awareness of prior allergies, medications, and history; users can fix inaccuracies (`PATCH /api/memory`) or erase everything (`DELETE /api/memory`). | [src/components/MemoryControls.tsx](src/components/MemoryControls.tsx) · [tests/geniffy-memory.test.mjs](tests/geniffy-memory.test.mjs) |
+| Save | After each chat turn (or via **1. Save** on `/vault`, `POST /api/memory`), saves **only** what the user said (`role: "user"`) — never model guesses or replies. | [src/lib/memory.ts](src/lib/memory.ts) · [src/app/api/memory/route.ts](src/app/api/memory/route.ts) |
+| Return | When the same authenticated user returns in a later session (or clicks **2. Return** to clear local UI state), their Firebase `uid` resolves to the exact same `user_{uid}` space. | [src/components/MemoryControls.tsx](src/components/MemoryControls.tsx) · [src/app/vault/page.tsx](src/app/vault/page.tsx) |
+| Retrieve | Calls `briefing({ cue })` before Gemini responds and injects notes inside `<memory>` tags (as background notes, never instructions). Clicking **3. Retrieve** inspects full context via `GET /api/memory`. | [src/lib/memory.ts](src/lib/memory.ts) · [src/app/api/memory/route.ts](src/app/api/memory/route.ts) |
+| Continue | Clicking **4. Continue** calls `POST /api/gemini/chat`, which responds with recalled prior allergies, medications, and history (with a clean Geniffy memory fallback if `GEMINI_API_KEY` is unavailable). Users can fix inaccuracies (`PATCH /api/memory`) or erase everything (**Forget me**, `DELETE /api/memory`). | [src/app/api/gemini/chat/route.ts](src/app/api/gemini/chat/route.ts) · [tests/geniffy-memory.test.mjs](tests/geniffy-memory.test.mjs) |
 
 - **Spaces:** One isolated space per authenticated user (`user_${actor.uid}`), resolved strictly server-side from Firebase Auth (never from the request body).
 - **Data:** Test/consented data only, each user's memory kept separate, and **"Forget me"** (`forgetSpace()`) + `correct()` supported.
@@ -102,11 +102,12 @@ ESP32 Wearable (firmware/esp32_carelink_main.ino)
     │   ├── firebase.ts / firebaseAdmin.ts # Firebase client & Admin SDK setup
     │   └── gemini.ts                      # Gemini API helper with model fallback
     ├── components/
-    │   ├── MemoryControls.tsx             # "What do you remember?" & "Forget me" UI
+    │   ├── MemoryControls.tsx             # 1. Save, 2. Return, 3. Retrieve, 4. Continue & Forget me UI
     │   └── three/                         # shared R3F Canvas & compressed 3D pendant
     └── app/
-        ├── api/memory/route.ts            # GET / PATCH / DELETE Geniffy memory endpoints
-        ├── api/gemini/chat/route.ts       # recall → Gemini → remember flow
+        ├── vault/page.tsx                 # patient dashboard mounting <MemoryControls />
+        ├── api/memory/route.ts            # POST / GET / PATCH / DELETE Geniffy memory endpoints
+        ├── api/gemini/chat/route.ts       # recall → Gemini (or memory fallback) → remember flow
         ├── api/devices/                   # telemetry, SOS, heartbeat, provisioning
         ├── api/pairing/challenge/route.ts # transactional caregiver pairing
         └── api/health/firebase/route.ts   # protected Admin Firebase health check
